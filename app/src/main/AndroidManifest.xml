@@ -3,6 +3,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <application
+        android:name=".PocketApplication"
         android:allowBackup="false"
         android:label="Pocket"
         android:supportsRtl="true"

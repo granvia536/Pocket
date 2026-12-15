@@ -88,9 +88,11 @@ private val Dim = Color(0xFF91A49A)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        DebugLog.record(this, "MainActivity.onCreate entered")
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(7, 17, 15)
         window.navigationBarColor = android.graphics.Color.rgb(7, 17, 15)
+        DebugLog.record(this, "MainActivity setting Compose content")
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(
                 background = Color(0xFF07110F),
@@ -101,6 +103,7 @@ class MainActivity : ComponentActivity() {
                 onSurface = Ink
             )) { PocketScreen() }
         }
+        DebugLog.record(this, "MainActivity.setContent completed")
     }
 }
 
@@ -310,6 +313,17 @@ private fun PocketScreen(vm: PocketViewModel = viewModel()) {
     val modelPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.importModel(uri, context.contentResolver)
     }
+    val debugLogExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) {
+            runCatching {
+                val logFile = DebugLog.file(context)
+                context.contentResolver.openOutputStream(uri)?.use { output ->
+                    logFile.inputStream().use { input -> input.copyTo(output) }
+                } ?: error("Android could not write the debug log.")
+                DebugLog.record(context, "Debug log exported by user")
+            }.onFailure { DebugLog.record(context, "Debug log export failed", it) }
+        }
+    }
     val speechIntent = remember {
         Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -416,6 +430,10 @@ private fun PocketScreen(vm: PocketViewModel = viewModel()) {
                             Text("LOAD MODEL", color = Green, fontFamily = FontFamily.Monospace)
                         }
                     }
+                    TextButton(onClick = { debugLogExporter.launch("Pocket-debug-log.txt") }) {
+                        Text("EXPORT DEBUG LOG", color = Green, fontFamily = FontFamily.Monospace)
+                    }
+                    Text("A startup/crash log is stored on this phone. Export it here to save or share it.", color = Dim, fontSize = 11.sp)
                     Text("Backend: " + state.backend, color = Dim, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Word click sound", color = Ink, fontSize = 12.sp)
