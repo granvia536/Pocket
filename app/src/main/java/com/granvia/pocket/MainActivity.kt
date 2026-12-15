@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class UiState(
+data class UiState(
     val output: String = "",
     val status: String = "Choose your local Gemma model in Settings.",
     val modelPath: String? = null,
