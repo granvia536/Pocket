@@ -179,8 +179,8 @@ Unit conversions are performed by Pocket's exact local conversion functions.
 private object AbilityRouter {
     private val kmMi = Regex("""(?i)^\s*(-?\d+(?:[.,]\d+)?)\s*(km|kilometers?|kilometres?)\s*(?:to|in|into)\s*(miles?|mi)\s*[?.!]*\s*$""")
     private val miKm = Regex("""(?i)^\s*(-?\d+(?:[.,]\d+)?)\s*(miles?|mi)\s*(?:to|in|into)\s*(km|kilometers?|kilometres?)\s*[?.!]*\s*$""")
-    private val stKg = Regex("""(?i)^\s*(-?\d+(?:[.,]\d+)?)\s*(st|stones?)\s*(?:to|in|into)\s*(kg|kilograms?)\s*[?.!]*\s*$""")
-    private val kgSt = Regex("""(?i)^\s*(-?\d+(?:[.,]\d+)?)\s*(kg|kilograms?)\s*(?:to|in|into)\s*(st|stones?)\s*[?.!]*\s*$""")
+    private val stKg = Regex("""(?i)^\s*(-?\d+(?:[.,]\d+)?)\s*(st|stones?)\s*(?:to|in|into)\s*(kg|kilos?|kilograms?)\s*[?.!]*\s*$""")
+    private val kgSt = Regex("""(?i)^\s*(-?\d+(?:[.,]\d+)?)\s*(kg|kilos?|kilograms?)\s*(?:to|in|into)\s*(st|stones?)\s*[?.!]*\s*$""")
 
     fun resolve(text: String): String? {
         value(kmMi, text)?.let { return fmt(it) + " km = " + fmt(it * 0.621371192) + " miles" }
