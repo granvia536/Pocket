@@ -29,7 +29,7 @@ jobs:
         run: yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses || true
 
       - name: Install Android SDK packages
-        run: sdkmanager --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+        run: sdkmanager --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-37" "build-tools;36.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
