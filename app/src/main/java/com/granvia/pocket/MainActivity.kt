@@ -198,7 +198,7 @@ private object AbilityRouter {
     private fun fmt(value: Double) = String.format(Locale.US, "%.2f", value).trimEnd('0').trimEnd('.')
 }
 
-private class PocketViewModel(app: Application) : AndroidViewModel(app) {
+class PocketViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("pocket", 0)
     private val runtime = GemmaRuntime(app)
     private val tone = ToneGenerator(AudioManager.STREAM_SYSTEM, 9)
