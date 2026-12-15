@@ -150,7 +150,7 @@ private class GemmaRuntime(context: Application) {
     suspend fun answer(prompt: String): String = withContext(Dispatchers.IO) {
         val active = conversation ?: error("Choose and load a local .litertlm model first.")
         val result = StringBuilder()
-        active.sendMessageStream(prompt, maxOutputToken = 384).collect { result.append(it.toString()) }
+        active.sendMessageAsync(prompt, maxOutputToken = 384).collect { result.append(it.toString()) }
         result.toString().trim()
     }
 
