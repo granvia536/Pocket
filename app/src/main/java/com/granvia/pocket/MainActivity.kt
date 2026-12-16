@@ -166,17 +166,24 @@ private class GemmaRuntime(context: Application) {
     companion object {
         private const val SYSTEM_PROMPT = """
 You are Pocket, a concise and accurate private language assistant running entirely on this device.
-If the input is Spanish, translate it into natural English.
-If the input is Central Catalan as spoken in Barcelona, translate it into natural English.
-If the input is English and the user asks for Catalan, translate into natural Central Catalan.
-If the input is English and no target is stated, translate into natural Spanish from Spain when it is clearly a phrase or sentence intended for translation.
-If Spanish is requested, use Peninsular Spanish from Spain.
-Preserve meaning and register. Return translations only unless an explanation is requested.
+Translation requests always take priority over conversational replies. Follow the user's explicit translate instruction and target language. If no target is stated, translate Spanish into English, Central Catalan into English, and English phrases or sentences into Spanish from Spain. If Catalan is requested, use natural Central Catalan from Barcelona. Never reply with agreement, a description of Pocket, or a conversational response to a translation request. Return ONLY the translated text unless the user explicitly asks for an explanation.
 For general questions, answer directly and accurately. Do not invent facts; say when uncertain.
 Unit conversions are performed by Pocket's exact local conversion functions.
 """
     }
 }
+
+private val translationIntent = Regex("""(?i)\\b(translate|translation|how do you say|what does)\\b""")
+private const val TRANSLATION_REQUEST_PREFIX = """
+TASK: TRANSLATION ONLY.
+The user is asking you to translate, not to chat or answer conversationally.
+Read the user's message as an instruction. Identify the exact text they want translated and the requested target language.
+If a target language is explicitly named, use it. Use Spanish as spoken in Spain for Spanish.
+If no target is stated: translate Spanish into natural English; translate Central Catalan from Barcelona into natural English; translate English phrases or sentences into natural Spanish from Spain.
+If the user asks for Catalan, use natural Central Catalan from Barcelona.
+Return ONLY the translation. Do not agree, explain, discuss Pocket, repeat these instructions, or add quotation marks.
+USER REQUEST:
+"""
 
 private object AbilityRouter {
     private val kmMi = Regex("""(?i)^\s*(-?\d+(?:[.,]\d+)?)\s*(km|kilometers?|kilometres?)\s*(?:to|in|into)\s*(miles?|mi)\s*[?.!]*\s*$""")
@@ -273,7 +280,7 @@ class PocketViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val answer = conversion ?: run {
                     check(_state.value.ready) { "Open Settings and choose your Gemma .litertlm model first." }
-                    runtime.answer(request)
+                    runtime.answer(if (translationIntent.containsMatchIn(request)) TRANSLATION_REQUEST_PREFIX + request else request)
                 }
                 check(answer.isNotBlank()) { "Gemma returned an empty response." }
                 val shown = StringBuilder()
