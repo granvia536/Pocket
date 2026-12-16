@@ -173,7 +173,7 @@ Unit conversions are performed by Pocket's exact local conversion functions.
     }
 }
 
-private val translationIntent = Regex("""(?i)\\b(translate|translation|how do you say|what does)\\b""")
+private val translationIntent = Regex("""(?i)\b(translate|translation|how do you say|what does)\b""")
 private const val TRANSLATION_REQUEST_PREFIX = """
 TASK: TRANSLATION ONLY.
 The user is asking you to translate, not to chat or answer conversationally.
